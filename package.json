@@ -1,0 +1,18 @@
+{
+  "name": "women-safety-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Women safety wearable platform — local monorepo scripts",
+  "scripts": {
+    "setup:backend": "npm --prefix backend run setup",
+    "setup:mobile": "npm --prefix mobile run setup",
+    "setup:dashboard": "npm --prefix dashboard run setup",
+    "setup": "npm run setup:backend && npm run setup:mobile && npm run setup:dashboard",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:mobile": "npm --prefix mobile run start",
+    "dev:dashboard": "npm --prefix dashboard run dev",
+    "type-check:backend": "npm --prefix backend run type-check",
+    "type-check:mobile": "npm --prefix mobile run type-check",
+    "type-check:dashboard": "npm --prefix dashboard run type-check"
+  }
+}

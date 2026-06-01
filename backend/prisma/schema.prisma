@@ -1,0 +1,184 @@
+// SQLite for local development; switch provider to postgresql for production
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+  PROTECTION_TEAM
+}
+
+enum DeviceStatus {
+  PAIRED
+  UNPAIRED
+  OFFLINE
+}
+
+enum IncidentStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+  CANCELLED
+}
+
+enum IncidentType {
+  SOS
+  TAMPER
+  ROUTE_DEVIATION
+  NEARBY_BROADCAST
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String
+  fullName      String
+  phone         String?
+  role          Role      @default(USER)
+  fcmToken      String?
+  lastLatitude  Float?
+  lastLongitude Float?
+  lastLocationAt DateTime?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  guardians           Guardian[]
+  devices             Device[]
+  incidents           EmergencyIncident[] @relation("IncidentOwner")
+  locationTracks      LocationTrack[]
+  routes              MonitoredRoute[]
+  refreshTokens       RefreshToken[]
+  guardianOf          Guardian[]          @relation("GuardianUser")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Guardian {
+  id           String   @id @default(uuid())
+  userId       String
+  guardianId   String?
+  name         String
+  email        String?
+  phone        String
+  relationship String?
+  isPrimary    Boolean  @default(false)
+  notifyOnSos  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guardianUser User?    @relation("GuardianUser", fields: [guardianId], references: [id])
+
+  @@index([userId])
+}
+
+model Device {
+  id           String       @id @default(uuid())
+  userId       String
+  deviceId     String       @unique
+  name         String
+  model        String?
+  firmwareVer  String?
+  status       DeviceStatus @default(UNPAIRED)
+  batteryLevel Int?
+  lastSeenAt   DateTime?
+  pairedAt     DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tamperAlerts TamperAlert[]
+
+  @@index([userId])
+}
+
+model EmergencyIncident {
+  id          String         @id @default(uuid())
+  userId      String
+  type        IncidentType
+  status      IncidentStatus @default(OPEN)
+  severity    AlertSeverity  @default(HIGH)
+  latitude    Float?
+  longitude   Float?
+  address     String?
+  message     String?
+  metadata    String?
+  resolvedAt  DateTime?
+  resolvedBy  String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user        User           @relation("IncidentOwner", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model LocationTrack {
+  id        String   @id @default(uuid())
+  userId    String
+  latitude  Float
+  longitude Float
+  accuracy  Float?
+  speed     Float?
+  heading   Float?
+  altitude  Float?
+  recordedAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, recordedAt])
+}
+
+model MonitoredRoute {
+  id          String   @id @default(uuid())
+  userId      String
+  name        String
+  waypoints   String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model TamperAlert {
+  id        String   @id @default(uuid())
+  deviceId  String
+  userId    String
+  latitude  Float?
+  longitude Float?
+  details   String?
+  createdAt DateTime @default(now())
+
+  device    Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([userId])
+}

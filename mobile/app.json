@@ -1,0 +1,66 @@
+{
+  "expo": {
+    "name": "Women Safety",
+    "slug": "women-safety",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F172A"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.womensafety.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "This app needs location access for safety features.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Background location tracks your safety and sends alerts to your guardians.",
+        "NSLocationAlwaysUsageDescription": "Background location monitors your route and triggers alerts if you deviate."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F43F5E"
+      },
+      "package": "com.womensafety.app",
+      "permissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Women Safety to use your location for route monitoring and emergency alerts.",
+          "locationAlwaysPermission": "Allow Women Safety to access your location in the background.",
+          "locationWhenInUsePermission": "Allow Women Safety to use your location.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#F43F5E"
+        }
+      ],
+      "expo-font"
+    ],
+    "extra": {
+      "apiUrl": "http://localhost:3000/api/v1",
+      "socketUrl": "http://localhost:3000"
+    }
+  }
+}
